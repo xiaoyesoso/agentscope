@@ -401,6 +401,24 @@ class GlobToolTest(IsolatedAsyncioTestCase):
             "Error: offset must be non-negative.",
         )
 
+    async def test_absolute_pattern_ignores_base_path(self) -> None:
+        """Absolute patterns must match from the filesystem root."""
+        pattern = os.path.join(self.temp_dir, "subdir", "*.py")
+        chunk = await self.glob_tool(
+            pattern=pattern,
+            path=os.getcwd(),
+        )
+
+        self.assertEqual(chunk.state, "running")
+        self.assertEqual(
+            chunk.content[0].text,
+            os.path.join(
+                self.temp_dir,
+                "subdir",
+                "test3.py",
+            ),
+        )
+
     async def test_windows_style_separator_pattern(self) -> None:
         """Test glob patterns that use backslashes as path separators."""
         chunk = await self.glob_tool(

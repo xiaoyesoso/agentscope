@@ -170,6 +170,10 @@ def glob_match(pattern: str, base_dir: str) -> list[str]:
         modification time).
     """
     results: list[str] = []
+    if os.path.isabs(pattern):
+        drive, pattern = os.path.splitdrive(pattern)
+        base_dir = os.path.join(drive, os.sep)
+
     parts = [p for p in re.split(r"[\\/]+", pattern) if p and p != "."]
     _match_parts(parts, 0, base_dir, results)
     return results
